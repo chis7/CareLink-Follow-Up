@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1050" viewBox="0 0 1600 1050" role="img" aria-labelledby="title desc">
+  <title id="title">CareLink Follow-Up architecture</title>
+  <desc id="desc">Clinic browser connects to a facility gateway and PostgreSQL, which synchronizes with an in-country national API. Laboratory messages pass through an integration adapter and Kafka before CareLink consumes them. Reporting reads approved aggregates from the read replica.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1L11 6 1 11Z" fill="#49647d"/></marker>
+    <marker id="arrowStart" markerWidth="12" markerHeight="12" refX="2" refY="6" orient="auto"><path d="M11 1L1 6 11 11Z" fill="#49647d"/></marker>
+    <filter id="shadow" x="-15%" y="-20%" width="130%" height="145%"><feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#102b43" flood-opacity=".12"/></filter>
+    <style>
+      .bg{fill:#f4f7fa}.title{font:700 35px 'Segoe UI',Arial,sans-serif;fill:#102b43}.subtitle{font:400 17px 'Segoe UI',Arial,sans-serif;fill:#52677a}.zone{font:700 14px 'Segoe UI',Arial,sans-serif;letter-spacing:1.6px;fill:#55718a}.node{filter:url(#shadow);stroke-width:2}.clinic{fill:#e8f2fc;stroke:#5a91c1}.facility{fill:#e9f7f2;stroke:#4c9b83}.national{fill:#eaf0fb;stroke:#698ac1}.data{fill:#fff4df;stroke:#cc9941}.external{fill:#f2edf8;stroke:#9274b2}.ops{fill:#edf1f4;stroke:#718697}.nTitle{font:700 19px 'Segoe UI',Arial,sans-serif;fill:#18344b}.nSub{font:400 14px 'Segoe UI',Arial,sans-serif;fill:#4e6478}.edge{fill:none;stroke:#49647d;stroke-width:3;marker-end:url(#arrow)}.bi{fill:none;stroke:#49647d;stroke-width:3;marker-start:url(#arrowStart);marker-end:url(#arrow)}.edgeLabel{font:600 13px 'Segoe UI',Arial,sans-serif;fill:#314e67}.labelbg{fill:#f4f7fa;opacity:.96}.note{font:400 14px 'Segoe UI',Arial,sans-serif;fill:#52677a}
+    </style>
+  </defs>
+  <rect class="bg" width="1600" height="1050"/>
+  <text class="title" x="70" y="72">CareLink Follow-Up</text>
+  <text class="subtitle" x="70" y="105">Offline-capable facility workflow with secure, replay-safe national synchronization</text>
+  <text class="zone" x="70" y="178">FACILITY</text><line x1="70" y1="192" x2="620" y2="192" stroke="#cbd7e1"/>
+  <text class="zone" x="680" y="178">IN-COUNTRY NATIONAL PLATFORM</text><line x1="680" y1="192" x2="1530" y2="192" stroke="#cbd7e1"/>
+  <text class="zone" x="70" y="645">LAB EVENT INTEGRATION</text><line x1="70" y1="658" x2="1000" y2="658" stroke="#cbd7e1"/>
+
+  <!-- Connections are drawn first so node boxes sit above them. -->
+  <path class="bi" d="M330 315H405"/>
+  <path class="edge" d="M200 370V410H705V307H730"/>
+  <path class="bi" d="M650 315H730"/>
+  <path class="edge" d="M855 365V435"/>
+  <path class="edge" d="M1035 490H1110"/>
+  <path class="edge" d="M1245 445V355"/>
+  <path class="edge" d="M1380 305H1510V600H1540"/>
+  <path class="edge" d="M1400 650V680"/>
+  <path class="edge" d="M1060 680V610H990V575"/>
+  <path class="edge" d="M1035 520H1070V625H1260"/>
+  <path class="edge" d="M1000 575V860H930"/>
+  <path class="edge" d="M320 747H365"/>
+  <path class="edge" d="M625 747H665"/>
+  <path class="edge" d="M805 700V600H700V500H730"/>
+
+  <!-- Facility nodes -->
+  <rect class="node clinic" x="70" y="260" width="260" height="110" rx="16"/>
+  <text class="nTitle" x="94" y="302">Clinic browser / PWA</text>
+  <text class="nSub" x="94" y="332">Keyboard-first clinic workflow</text>
+  <text class="nSub" x="94" y="353">Bounded local patient view</text>
+  <rect class="node facility" x="405" y="245" width="245" height="140" rx="16"/>
+  <text class="nTitle" x="429" y="288">Facility PostgreSQL</text>
+  <text class="nSub" x="429" y="319">Local API + durable outbox</text>
+  <text class="nSub" x="429" y="341">Encrypted disk + UPS</text>
+  <text class="nSub" x="429" y="363">For 1,100 unreliable-link sites</text>
+
+  <!-- National core -->
+  <rect class="node national" x="730" y="250" width="250" height="115" rx="16"/>
+  <text class="nTitle" x="754" y="293">In-country national API</text>
+  <text class="nSub" x="754" y="323">Auth, validation, idempotency</text>
+  <text class="nSub" x="754" y="345">Versioned integration boundary</text>
+  <rect class="node national" x="730" y="435" width="305" height="140" rx="16"/>
+  <text class="nTitle" x="754" y="478">Modular monolith</text>
+  <text class="nSub" x="754" y="510">Follow-up · Identity · Audit</text>
+  <text class="nSub" x="754" y="533">Lab consumer · Reporting outbox</text>
+  <text class="nSub" x="754" y="556">Scoped, audited application logic</text>
+
+  <!-- Data store and reporting -->
+  <rect class="node data" x="1110" y="255" width="270" height="100" rx="16"/>
+  <text class="nTitle" x="1134" y="296">Read replica</text>
+  <text class="nSub" x="1134" y="326">Reporting extracts</text>
+  <rect class="node data" x="1110" y="445" width="270" height="100" rx="16"/>
+  <text class="nTitle" x="1134" y="486">National PostgreSQL</text>
+  <text class="nSub" x="1134" y="516">Authoritative transactional data</text>
+  <rect class="node external" x="70" y="700" width="250" height="95" rx="16"/>
+  <text class="nTitle" x="94" y="740">Laboratory system</text>
+  <text class="nSub" x="94" y="769">FHIR / REST source</text>
+  <rect class="node external" x="365" y="700" width="260" height="95" rx="16"/>
+  <text class="nTitle" x="389" y="740">Lab integration adapter</text>
+  <text class="nSub" x="389" y="769">Validate · deduplicate · publish</text>
+  <rect class="node national" x="665" y="700" width="280" height="95" rx="16"/>
+  <text class="nTitle" x="689" y="740">Kafka · lab-results.v1</text>
+  <text class="nSub" x="689" y="769">Durable queue · replay · DLQ</text>
+  <rect class="node external" x="1120" y="680" width="300" height="95" rx="16"/>
+  <text class="nTitle" x="1144" y="720">National reporting platform</text>
+  <text class="nSub" x="1144" y="749">Consumes versioned extracts</text>
+  <rect class="node external" x="1260" y="560" width="280" height="90" rx="16"/>
+  <text class="nTitle" x="1282" y="595">Reporting extract worker</text>
+  <text class="nSub" x="1282" y="622">Outbox checkpoint + schema validation</text>
+  <rect class="node ops" x="930" y="825" width="330" height="95" rx="16"/>
+  <text class="nTitle" x="954" y="865">Observability</text>
+  <text class="nSub" x="954" y="894">Metrics · logs · traces · correlation IDs</text>
+
+  <!-- Edge labels -->
+  <rect class="labelbg" x="333" y="277" width="120" height="25" rx="6"/><text class="edgeLabel" x="340" y="295">Facility LAN API</text>
+  <rect class="labelbg" x="355" y="382" width="245" height="25" rx="6"/><text class="edgeLabel" x="362" y="400">400 stable sites: national API</text>
+  <rect class="labelbg" x="643" y="269" width="94" height="42" rx="6"/><text class="edgeLabel" x="652" y="285">mTLS sync</text><text class="edgeLabel" x="652" y="302">batches</text>
+  <rect class="labelbg" x="868" y="387" width="125" height="26" rx="6"/><text class="edgeLabel" x="875" y="405">Validated request</text>
+  <rect class="labelbg" x="1038" y="456" width="78" height="25" rx="6"/><text class="edgeLabel" x="1045" y="474">Read/write</text>
+  <rect class="labelbg" x="1260" y="374" width="102" height="26" rx="6"/><text class="edgeLabel" x="1267" y="392">Replication</text>
+  <rect class="labelbg" x="1392" y="458" width="112" height="44" rx="6"/><text class="edgeLabel" x="1399" y="475">Approved</text><text class="edgeLabel" x="1399" y="492">aggregate views</text>
+  <rect class="labelbg" x="300" y="665" width="86" height="25" rx="6"/><text class="edgeLabel" x="307" y="683">FHIR / REST</text>
+  <rect class="labelbg" x="547" y="665" width="110" height="25" rx="6"/><text class="edgeLabel" x="554" y="683">Validated event</text>
+  <rect class="labelbg" x="711" y="612" width="165" height="26" rx="6"/><text class="edgeLabel" x="718" y="630">Idempotent consumer</text>
+  <rect class="labelbg" x="1080" y="584" width="174" height="28" rx="6"/><text class="edgeLabel" x="1087" y="603">Outbox trigger / checkpoint</text>
+  <rect class="labelbg" x="1410" y="653" width="116" height="25" rx="6"/><text class="edgeLabel" x="1417" y="671">Versioned HTTPS</text>
+  <rect class="labelbg" x="795" y="785" width="190" height="26" rx="6"/><text class="edgeLabel" x="802" y="803">No patient payloads</text>
+
+  <text class="note" x="70" y="990">Workstations use the shared facility database. National outages queue at the facility server; stable operation IDs make replay safe and conflicts visible.</text>
+</svg>

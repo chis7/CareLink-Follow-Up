@@ -6,6 +6,8 @@ Runnable demonstration of a clinic follow-up workflow. The API requires PostgreS
 
 Requires Docker Desktop or Docker Engine with the Compose plugin. This starts the React UI, FastAPI backend, and PostgreSQL 16. The API applies its migration when it starts; PostgreSQL data is kept in the `postgres_data` named volume.
 
+Docker installs the app dependencies during the image build: Python packages from `requirements.txt` and frontend packages from `web/package-lock.json`. You do not need to create a `.venv` or install Python/Node packages on your computer to run the Compose version. The first `--build` may take longer while Docker downloads and installs them; later starts reuse the built images unless files change.
+
 ```powershell
 docker compose up --build -d
 ```
@@ -32,7 +34,34 @@ docker compose --profile tools run --build --rm seed --append --patients 5000 --
 
 In append mode, the counts mean additional patients and visits. Visits are assigned to the newly added patients when any are created; if `--patients 0` is used, visits are distributed among patients already in the database. The Appendix fixtures are added only by a fresh, non-append seed.
 
-The Compose password fallback (`carelink_dev_only`) is for local evaluation only. Set `POSTGRES_PASSWORD` in a local `.env` file for a different development password, and use a managed secret for any deployed environment. PostgreSQL is reachable only by containers on the Compose network; the browser reaches the API through the web container's same-origin `/api` proxy. To access the database locally, use `docker compose exec db psql -U carelink -d carelink`.
+The Compose password fallback (`carelink_dev_only`) is for local evaluation only. Set `POSTGRES_PASSWORD` in a local `.env` file for a different development password, and use a managed secret for any deployed environment. PostgreSQL is reachable to other containers on the Compose network and from the host only through the loopback binding on port 5432 (or the configured `DB_PORT`); it is not exposed to the LAN. The browser reaches the API through the web container's same-origin `/api` proxy. To access the database from a container, use `docker compose exec db psql -U carelink -d carelink`.
+
+### Run the API and frontend locally
+
+For local development, you can run PostgreSQL in Docker and the API and frontend directly on your computer. The database port is bound to `127.0.0.1` only. If port 5432 is already in use, set `DB_PORT` in `.env` (for example, `DB_PORT=5433`) and use that same port in `CARELINK_DATABASE_URL` below. If you changed `POSTGRES_PASSWORD`, replace the example password in the URL with your configured value.
+
+In PowerShell, start PostgreSQL and create the Python virtual environment:
+
+```powershell
+docker compose up -d db
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+$env:CARELINK_DATABASE_URL = "postgresql://carelink:carelink_dev_only@localhost:5432/carelink"
+$env:CARELINK_ALLOWED_ORIGINS = "http://localhost:5173"
+python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Keep that terminal open. In a second PowerShell terminal, install and start the React frontend:
+
+```powershell
+cd web
+npm ci
+npm run dev
+```
+
+Open the Vite address shown in the terminal, normally http://localhost:5173. The Vite development server forwards `/api` requests to the local API on port 8000. To create only the Appendix sample records in a fresh database, run `python seed.py --patients 6 --visits 7` from the project root after the API has started once. Activate `.venv` in the terminal where you run the API or seed script.
 
 Run the PostgreSQL-backed API tests in their separate disposable database with `docker compose --profile test run --rm test`.
 
